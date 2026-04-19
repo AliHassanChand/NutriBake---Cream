@@ -21,12 +21,14 @@ import {
 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState<'ingredients' | 'benefits' | 'warnings'>('ingredients');
   
   const product = products.find(p => p.id === id);
 
@@ -171,49 +173,104 @@ export default function ProductDetail() {
               </div>
             </section>
 
-            {/* 4. Ingredients Section */}
-            <section className="space-y-6">
-              <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-brand-400">Biological Composition (Ingredients)</h3>
-              <div className="flex flex-wrap gap-3">
-                {product.ingredients.map((ing, i) => (
-                  <Badge 
-                    key={i} 
-                    variant="secondary" 
-                    className={`rounded-full px-6 py-2.5 font-bold ${ing.toLowerCase().includes('banana') ? 'bg-brand-900 text-white' : 'bg-brand-100 text-brand-700'}`}
-                  >
-                    {ing}
-                    {ing.toLowerCase().includes('banana') && <FlaskConical className="ml-2 h-3 w-3 inline" />}
-                  </Badge>
-                ))}
-              </div>
-            </section>
-
-            {/* 5. Functional Benefits Section */}
+            {/* 4. Product Attributes (Structured Specs) */}
             <section className="space-y-8">
-              <h3 className="text-3xl font-serif font-bold text-brand-900">Functional Advantages</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {product.benefits.map((benefit, i) => (
-                  <div key={i} className="flex gap-4 p-6 rounded-[2rem] bg-white border border-brand-100 shadow-soft">
-                    <div className="h-10 w-10 shrink-0 rounded-xl bg-brand-50 flex items-center justify-center text-brand-900">
-                      <CheckCircle2 className="h-5 w-5" />
-                    </div>
-                    <p className="font-medium text-brand-600 leading-snug">{benefit}</p>
-                  </div>
-                ))}
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-black uppercase tracking-[0.4em] text-brand-400">Technical Data Sheet</span>
+                <h2 className="text-4xl font-serif font-black text-brand-900">Product Attributes</h2>
               </div>
-            </section>
+              
+              <div className="bg-white rounded-[2.5rem] border border-brand-100 shadow-premium overflow-hidden">
+                <div className="flex border-b border-brand-50 p-2 overflow-x-auto scroller-hide">
+                  {[
+                    { id: 'ingredients', label: 'Molecular Composition', icon: FlaskConical },
+                    { id: 'benefits', label: 'Functional Advantanges', icon: Zap },
+                    { id: 'warnings', label: 'Clinical Alerts', icon: AlertTriangle },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id as any)}
+                      className={cn(
+                        "flex items-center gap-2 px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap",
+                        (activeTab === tab.id) 
+                          ? "bg-brand-900 text-brand-50 shadow-lg" 
+                          : "text-brand-400 hover:text-brand-900 hover:bg-brand-50"
+                      )}
+                    >
+                      <tab.icon className="h-4 w-4" /> {tab.label}
+                    </button>
+                  ))}
+                </div>
 
-            {/* 7. Warning Section */}
-            <section className="p-8 rounded-[2rem] bg-orange-50 border border-orange-100 flex gap-6 items-start">
-              <div className="h-12 w-12 shrink-0 bg-orange-200 rounded-xl flex items-center justify-center text-orange-700">
-                <AlertTriangle className="h-6 w-6" />
-              </div>
-              <div className="space-y-2">
-                <h4 className="text-lg font-bold text-orange-900 uppercase tracking-widest text-[10px]">Biological Alert</h4>
-                <div className="flex flex-wrap gap-2">
-                    {product.warnings.map((warning, i) => (
-                        <span key={i} className="text-orange-700 font-bold uppercase text-xs">• {warning}</span>
-                    ))}
+                <div className="p-10">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeTab}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="min-h-[200px]"
+                    >
+                      {activeTab === 'ingredients' && (
+                        <div className="space-y-8">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {product.ingredients.map((ing, i) => (
+                              <div key={i} className="flex items-center justify-between p-4 rounded-xl bg-brand-50/50 border border-brand-100 group hover:border-brand-900 transition-all">
+                                <span className="text-sm font-bold text-brand-900">{ing}</span>
+                                <span className="text-[10px] font-black text-brand-400 uppercase tracking-widest leading-none">Verified Batch</span>
+                              </div>
+                            ))}
+                          </div>
+                          <p className="text-xs text-brand-400 italic">
+                            All components are sourced from ISO-certified clinical laboratories and undergo rigorous purity testing.
+                          </p>
+                        </div>
+                      )}
+
+                      {activeTab === 'benefits' && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                           {product.benefits.map((benefit, i) => (
+                            <div key={i} className="flex gap-5 p-6 rounded-2xl bg-white border border-brand-100 shadow-soft group hover:shadow-premium transition-all">
+                              <div className="h-12 w-12 shrink-0 rounded-xl bg-brand-900 text-brand-50 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                                <CheckCircle2 className="h-6 w-6" />
+                              </div>
+                              <div className="space-y-1">
+                                <h4 className="text-[10px] font-black uppercase tracking-widest text-brand-400 leading-none">Verified Advantage</h4>
+                                <p className="font-bold text-brand-900 text-lg leading-snug">{benefit}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {activeTab === 'warnings' && (
+                        <div className="space-y-8">
+                           <div className="p-8 rounded-[2.5rem] bg-orange-50 border border-orange-100 flex gap-6 items-start">
+                            <div className="h-14 w-14 shrink-0 bg-orange-200 rounded-2xl flex items-center justify-center text-orange-700 shadow-xl shadow-orange-100">
+                              <AlertTriangle className="h-7 w-7" />
+                            </div>
+                            <div className="space-y-4">
+                              <div className="flex flex-col gap-1">
+                                <h4 className="text-xl font-serif font-black text-orange-900 leading-none">Allergen & Clinical Alerts</h4>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-orange-700 opacity-60">Critical Bio-Safety Data</p>
+                              </div>
+                              <div className="flex flex-wrap gap-3">
+                                  {product.warnings.map((warning, i) => (
+                                      <Badge key={i} className="bg-orange-200/50 text-orange-900 border-orange-200 rounded-full px-4 py-1.5 font-black uppercase text-[10px] tracking-widest">
+                                        {warning}
+                                      </Badge>
+                                  ))}
+                              </div>
+                            </div>
+                          </div>
+                          <p className="text-xs text-orange-700/60 font-medium italic">
+                            Please consult with your secondary healthcare researcher if you have undocumented sensitivity-reactivity profiles.
+                          </p>
+                        </div>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
             </section>
